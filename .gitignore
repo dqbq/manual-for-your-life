@@ -1,0 +1,12 @@
+node_modules/
+dist/
+frames/
+all-frames/
+grabs/
+shots/
+*.mp4
+music.wav
+voice_aligned.wav
+voice_lines/
+voices.json
+render-out/

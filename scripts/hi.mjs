@@ -1,0 +1,22 @@
+import { chromium } from 'playwright';
+import fs from 'fs';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
+const logs = [];
+page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
+page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
+await page.goto('http://127.0.0.1:4173/', { waitUntil: 'load', timeout: 120000 });
+await page.waitForFunction(() => !!window.__film && window.__film.state?.ready, null, { timeout: 120000 });
+await page.waitForTimeout(2500);
+await page.evaluate(() => {
+  window.__film.setFixedRenderSize({ width: 1080, height: 1920 });
+  window.__film.seek(37.0);
+});
+await page.waitForTimeout(6000);
+const info = await page.evaluate(() => ({ rw: window.__film.state.renderWidth, rh: window.__film.state.renderHeight, aspect: window.__film.state.aspect }));
+console.log('hi-res', JSON.stringify(info));
+const data = await page.evaluate(() => window.__film.snapshotPNG());
+fs.writeFileSync('shots/v-hi.png', Buffer.from(data.split(',')[1], 'base64'));
+console.log('snapshot bytes', data.length);
+console.log('LOGS:', [...new Set(logs)].slice(0, 10).join('\n') || 'none');
+await browser.close();

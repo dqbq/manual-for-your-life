@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+import fs from 'fs';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const logs = [];
+page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
+await page.goto('http://127.0.0.1:4173/?quality=performance', { waitUntil: 'load', timeout: 120000 });
+await page.waitForFunction(() => !!window.__film && window.__film.state?.ready, null, { timeout: 120000 });
+await page.waitForTimeout(2000);
+await page.evaluate(() => { window.__film.seek(80.6); window.__film.play(); });
+await page.waitForTimeout(6000);
+console.log('ended?', await page.evaluate(() => window.__film.state.ended), 't=', await page.evaluate(() => window.__film.getTime()));
+fs.writeFileSync('shots/v-end.png', await page.screenshot());
+console.log('LOGS:', logs.join('\n') || 'none');
+await browser.close();

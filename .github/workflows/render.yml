@@ -1,0 +1,106 @@
+name: render-film
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Serve build
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 > preview.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:4173/ > /dev/null
+      - name: Capture frames shard ${{ matrix.shard }}
+        env:
+          CAPTURE_CARDS: ${{ matrix.shard == 0 && '1' || '0' }}
+        run: |
+          START=$(( ${{ matrix.shard }} * 246 ))
+          END=$(( START + 246 ))
+          node scripts/render.mjs $START $END frames
+          ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.shard }}
+          path: frames/
+          retention-days: 3
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: all-frames
+          merge-multiple: true
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q numpy pillow
+      - name: Check frame count
+        run: |
+          ls all-frames/frame_*.jpg | wc -l
+          test "$(ls all-frames/frame_*.jpg | wc -l)" = "1968"
+          test -f all-frames/title.png && test -f all-frames/end.png
+      - name: Music (original procedural score)
+        run: python3 scripts/music.py --timings audio/timings.json --out music.wav
+      - name: Voice align (if narration present)
+        run: |
+          if [ -f audio/voice.mp3 ]; then
+            python3 scripts/prepare_voice.py --voice audio/voice.mp3 --timings audio/timings.json --out voice_aligned.wav --lines-dir voice_lines
+            echo "VOICE=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::audio/voice.mp3 missing - rendering music-only cut"
+            ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=stereo -t 87.8 voice_aligned.wav
+            mkdir -p voice_lines
+            echo "VOICE=0" >> "$GITHUB_ENV"
+          fi
+      - name: Assemble MP4
+        run: |
+          ffmpeg -y \
+            -loop 1 -t 2.4 -i all-frames/title.png \
+            -framerate 24 -i all-frames/frame_%05d.jpg \
+            -loop 1 -t 3.4 -i all-frames/end.png \
+            -i music.wav -i voice_aligned.wav \
+            -filter_complex "[0:v]scale=1080:1920,fps=24,format=yuv420p[v0];[1:v]scale=1080:1920,fps=24,format=yuv420p[v1];[2:v]scale=1080:1920,fps=24,format=yuv420p[v2];[v0][v1][v2]concat=n=3:v=1:a=0,fade=t=in:st=0:d=0.6,fade=t=out:st=86.6:d=1.2[vout];[4:a]loudnorm=I=-16:TP=-1.5:LRA=11[voice];[3:a][voice]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]" \
+            -map "[vout]" -map "[aout]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -shortest \
+            manual-for-your-life.mp4
+      - name: Verify output
+        run: |
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 manual-for-your-life.mp4
+          mkdir -p grabs
+          for t in 1.2 4.9 12.4 19.4 36.9 41.4 50.4 65.4 69.4 79.4 86.0; do
+            ffmpeg -y -v error -ss $t -i manual-for-your-life.mp4 -frames:v 1 grabs/grab-$t.jpg
+          done
+          python3 scripts/verify.py grabs/*.jpg
+          ffmpeg -i manual-for-your-life.mp4 -af loudnorm=print_format=json -f null - 2>&1 | tail -n 15
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual-for-your-life-final
+          path: |
+            manual-for-your-life.mp4
+            music.wav
+            voice_aligned.wav
+            voice_lines/
+            grabs/
+          retention-days: 14
