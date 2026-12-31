@@ -490,7 +490,7 @@ export default function App() {
               <div className="min-w-0">
                 <p className="type-display truncate text-[16px] leading-tight text-white sm:text-[19px]">{TITLE}</p>
                 <p className="mt-1 font-ui text-[8px] font-medium uppercase tracking-[0.2em] text-white/50 sm:text-[9px]">
-                  Short film <span className="text-white/25">·</span> 1:22 <span className="text-white/25">·</span> 9:16{" "}
+                  Short film <span className="text-white/25">·</span> 1:32 <span className="text-white/25">·</span> 9:16{" "}
                   <span className="text-white/25">·</span> 17 shots
                 </p>
               </div>
@@ -734,7 +734,7 @@ export default function App() {
                       <Glyph name="play" className="h-3 w-3" />
                     </span>
                     Play the film
-                    <span className="font-ui text-[10px] tracking-normal text-[#1a130b]/55">1:22</span>
+                    <span className="font-ui text-[10px] tracking-normal text-[#1a130b]/55">1:32</span>
                   </button>
                   <button
                     type="button"
@@ -748,7 +748,7 @@ export default function App() {
 
                 <div className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-ui text-[9px] font-medium uppercase tracking-[0.18em] text-white/50">
                   <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-white/70">Short film</span>
-                  <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-white/70">About 1:22</span>
+                  <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-white/70">About 1:32</span>
                   <span className="rounded-full border border-[#e4ad52]/40 bg-[#e4ad52]/10 px-3 py-1.5 text-[#f0cc8b]">9:16 vertical</span>
                   <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-white/70">2 chapters</span>
                   <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-white/70">17 shots</span>
@@ -839,7 +839,7 @@ export default function App() {
                     <p className="font-ui text-[9px] font-semibold uppercase tracking-[0.24em] text-[#3a2c1e]/55">What you just saw</p>
                     <dl className="mt-4 grid grid-cols-4 gap-3">
                       {[
-                        ["01:22", "runtime"],
+                        ["01:32", "runtime"],
                         ["9:16", "vertical"],
                         ["17", "shots"],
                         ["02", "chapters"],
@@ -877,7 +877,7 @@ export default function App() {
               <div>
                 <p className="font-ui text-[10px] font-medium uppercase tracking-[0.26em] text-[#e4ad52]">Scene by scene</p>
                 <h2 className="type-display mt-1 text-[36px] leading-none text-white">Shot index</h2>
-                <p className="mt-2 font-ui text-[10px] uppercase tracking-[0.18em] text-white/40">17 shots · 2 chapters · about 1:22</p>
+                <p className="mt-2 font-ui text-[10px] uppercase tracking-[0.18em] text-white/40">17 shots · 2 chapters · about 1:32</p>
               </div>
               <button type="button" onClick={() => setPanel("none")} className={navBtn} aria-label="Close shot index">
                 <Glyph name="close" />
@@ -1097,7 +1097,7 @@ export default function App() {
                 </div>
                 {recError && <p className="mt-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 font-ui text-[11px] leading-relaxed text-red-200">{recError}</p>}
                 <p className="mt-3 font-ui text-[10.5px] leading-relaxed text-white/35">
-                  WebM records the 3D canvas only (no interface). It starts at 0:00, plays the full 1:22, then downloads automatically. For a clean
+                  WebM records the 3D canvas only (no interface). It starts at 0:00, plays the full 1:32, then downloads automatically. For a clean
                   screen recording, use Capture mode — every overlay hides and only the 9:16 film remains.
                 </p>
               </section>

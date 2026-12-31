@@ -225,6 +225,11 @@ def main(argv=None):
     parser.add_argument("--silence-threshold-db", type=float, default=-38.0,
                         help="silencedetect noise threshold in dB "
                              "(default %(default)s)")
+    parser.add_argument("--segments", default=None,
+                        help="optional JSON {\"segments\": [[start,end],...]} "
+                             "with measured line boundaries; overrides "
+                             "silence detection (internal pauses and short "
+                             "line breaks make detection unreliable)")
     parser.add_argument("--min-silence", type=float, default=0.8,
                         help="minimum pause length in seconds that counts "
                              "as a line break (default %(default)s)")
@@ -239,9 +244,16 @@ def main(argv=None):
     title, end, shots, film_dur = load_timings(args.timings)
     total = title + film_dur + end
 
-    silences, voice_dur = detect_silences(
-        args.voice, args.silence_threshold_db, args.min_silence)
-    segments = speech_segments(silences, voice_dur)
+    voice_dur = probe_duration(args.voice)
+    if args.segments:
+        with open(args.segments, "r", encoding="utf-8") as fh:
+            segments = [(float(a), float(b))
+                        for a, b in json.load(fh)["segments"]]
+        print(f"using {len(segments)} measured segments from {args.segments}")
+    else:
+        silences, voice_dur = detect_silences(
+            args.voice, args.silence_threshold_db, args.min_silence)
+        segments = speech_segments(silences, voice_dur)
 
     if len(segments) != EXPECTED_LINES:
         listing = "\n".join(

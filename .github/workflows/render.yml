@@ -32,8 +32,8 @@ jobs:
         env:
           CAPTURE_CARDS: ${{ matrix.shard == 0 && '1' || '0' }}
         run: |
-          START=$(( ${{ matrix.shard }} * 246 ))
-          END=$(( START + 246 ))
+          START=$(( ${{ matrix.shard }} * 276 ))
+          END=$(( START + 276 ))
           node scripts/render.mjs $START $END frames
           ls frames | wc -l
       - uses: actions/upload-artifact@v4
@@ -60,18 +60,18 @@ jobs:
       - name: Check frame count
         run: |
           ls all-frames/frame_*.jpg | wc -l
-          test "$(ls all-frames/frame_*.jpg | wc -l)" = "1968"
+          test "$(ls all-frames/frame_*.jpg | wc -l)" = "2208"
           test -f all-frames/title.png && test -f all-frames/end.png
       - name: Music (original procedural score)
         run: python3 scripts/music.py --timings audio/timings.json --out music.wav
       - name: Voice align (if narration present)
         run: |
           if [ -f audio/voice.mp3 ]; then
-            python3 scripts/prepare_voice.py --voice audio/voice.mp3 --timings audio/timings.json --out voice_aligned.wav --lines-dir voice_lines
+            python3 scripts/prepare_voice.py --voice audio/voice.mp3 --timings audio/timings.json --out voice_aligned.wav --lines-dir voice_lines --segments audio/voice-segments.json
             echo "VOICE=1" >> "$GITHUB_ENV"
           else
             echo "::warning::audio/voice.mp3 missing - rendering music-only cut"
-            ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=stereo -t 87.8 voice_aligned.wav
+            ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=stereo -t 97.8 voice_aligned.wav
             mkdir -p voice_lines
             echo "VOICE=0" >> "$GITHUB_ENV"
           fi
@@ -82,14 +82,14 @@ jobs:
             -framerate 24 -i all-frames/frame_%05d.jpg \
             -loop 1 -t 3.4 -i all-frames/end.png \
             -i music.wav -i voice_aligned.wav \
-            -filter_complex "[0:v]scale=1080:1920:flags=lanczos,fps=24,format=yuv420p[v0];[1:v]scale=1080:1920:flags=lanczos,fps=24,format=yuv420p[v1];[2:v]scale=1080:1920:flags=lanczos,fps=24,format=yuv420p[v2];[v0][v1][v2]concat=n=3:v=1:a=0,fade=t=in:st=0:d=0.6,fade=t=out:st=86.6:d=1.2[vout];[4:a]loudnorm=I=-16:TP=-1.5:LRA=11[voice];[3:a][voice]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]" \
+            -filter_complex "[0:v]scale=1080:1920:flags=lanczos,fps=24,format=yuv420p[v0];[1:v]scale=1080:1920:flags=lanczos,fps=24,format=yuv420p[v1];[2:v]scale=1080:1920:flags=lanczos,fps=24,format=yuv420p[v2];[v0][v1][v2]concat=n=3:v=1:a=0,fade=t=in:st=0:d=0.6,fade=t=out:st=96.6:d=1.2[vout];[4:a]loudnorm=I=-16:TP=-1.5:LRA=11[voice];[3:a][voice]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]" \
             -map "[vout]" -map "[aout]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -shortest \
             manual-for-your-life.mp4
       - name: Verify output
         run: |
           ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 manual-for-your-life.mp4
           mkdir -p grabs
-          for t in 1.2 4.9 12.4 19.4 36.9 41.4 50.4 65.4 69.4 79.4 86.0; do
+          for t in 1.2 5.4 12.4 22.4 41.4 45.4 56.4 72.4 76.4 88.4 96.0; do
             ffmpeg -y -v error -ss $t -i manual-for-your-life.mp4 -frames:v 1 grabs/grab-$t.jpg
           done
           python3 scripts/verify.py grabs/*.jpg

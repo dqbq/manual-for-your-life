@@ -52,7 +52,7 @@ export interface DirectorDeps {
 export type TorsoPose = [spineX: number, chestX: number, neckX: number, headX: number, headY: number, headZ: number];
 
 /** Poster frame used behind the title card. */
-export const POSTER_TIME = 34.0 + 2.3; // shot 8: a woman in a yellow scarf
+export const POSTER_TIME = 38.0 + 2.3; // shot 8: a woman in a yellow scarf
 
 export class Director {
   d: DirectorDeps;

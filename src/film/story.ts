@@ -38,8 +38,8 @@ export interface ChapterDef {
 
 export const TITLE = "You Found the Manual for Your Life";
 export const TAGLINE = "A life, fully annotated.";
-export const DURATION = 82;
-export const CHAPTER_BOUNDARY = 39;
+export const DURATION = 92; // shot durations fit the narration at natural speed
+export const CHAPTER_BOUNDARY = 43;
 
 export const CHAPTERS: ChapterDef[] = [
   {
@@ -80,7 +80,7 @@ const RAW: RawShot[] = [
     title: "The booklet",
     caption:
       "The booklet under your bed has your name on the cover, and your date of birth as the serial number.",
-    duration: 5.5,
+    duration: 6.0,
     set: "bedroom",
     look: "bedNight",
     cam: [
@@ -134,7 +134,7 @@ const RAW: RawShot[] = [
     title: "The cup tips",
     caption:
       "You laugh so hard that your cup tips over. It is ten past eight.",
-    duration: 4.5,
+    duration: 5.2,
     set: "bedroom",
     look: "bedMorning",
     cam: [
@@ -154,7 +154,7 @@ const RAW: RawShot[] = [
     title: "Take the stairs",
     caption:
       "So you start obeying. It says take the stairs, and the lift gets stuck without you.",
-    duration: 5.0,
+    duration: 5.7,
     set: "street",
     look: "streetDay",
     cam: [
@@ -174,7 +174,7 @@ const RAW: RawShot[] = [
     title: "Umbrella policy",
     caption:
       "It says umbrella, under a blue sky. By noon, the whole street is soaked except you.",
-    duration: 5.0,
+    duration: 7.1,
     set: "street",
     look: "streetRain",
     cam: [
@@ -246,7 +246,7 @@ const RAW: RawShot[] = [
     title: "She leaves",
     caption:
       "So you stare at your cup. She waits, picks up her bag, and the door closes behind her.",
-    duration: 4.5,
+    duration: 6.6,
     set: "cafe",
     look: "cafeWarm",
     cam: [
@@ -265,7 +265,7 @@ const RAW: RawShot[] = [
     title: "Blank",
     caption:
       "You turn the page to see what you win. Blank. Blank, all the way to the back cover.",
-    duration: 4.5,
+    duration: 6.2,
     set: "cafe",
     look: "cafeWarm",
     cam: [
@@ -302,7 +302,7 @@ const RAW: RawShot[] = [
     title: "Your own hand",
     caption:
       "You lean in. The crooked letters, the lazy loops: it's your own handwriting.",
-    duration: 4.5,
+    duration: 6.1,
     set: "cafe",
     look: "cafeWarm",
     cam: [
@@ -358,7 +358,7 @@ const RAW: RawShot[] = [
     title: "Coffee, everywhere",
     caption:
       "You jump up, open your mouth, and knock your coffee all over her shoes.",
-    duration: 4.0,
+    duration: 4.3,
     set: "cafe",
     look: "cafeWarm",
     cam: [
@@ -378,7 +378,7 @@ const RAW: RawShot[] = [
     title: "Unwritten",
     caption:
       "She bursts out laughing. You check the page. That wasn't in it.",
-    duration: 6.0,
+    duration: 6.3,
     set: "cafe",
     look: "cafeWarm",
     cam: [

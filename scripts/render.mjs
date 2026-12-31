@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 
 const startFrame = Number(process.argv[2] || 0);
-const endFrame = Number(process.argv[3] || 1968);
+const endFrame = Number(process.argv[3] || 2208);
 const outDir = process.argv[4] || "frames";
 const fps = Number(process.env.FPS || 24);
 const quality = process.env.QUALITY || "performance"; // SwiftShader CI: balanced (GTAO+Bokeh at 2MP) times out
