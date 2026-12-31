@@ -11,7 +11,7 @@ const startFrame = Number(process.argv[2] || 0);
 const endFrame = Number(process.argv[3] || 1968);
 const outDir = process.argv[4] || "frames";
 const fps = Number(process.env.FPS || 24);
-const quality = process.env.QUALITY || "balanced";
+const quality = process.env.QUALITY || "performance"; // SwiftShader CI: balanced (GTAO+Bokeh at 2MP) times out
 const base = process.env.URL || "http://127.0.0.1:4173";
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -37,7 +37,7 @@ await page.goto(`${base}/?quality=${quality}&render=1`, { waitUntil: "load", tim
 await page.waitForFunction(() => !!window.__film && window.__film.state?.ready, null, { timeout: 180000 });
 await page.evaluate(async () => {
   await document.fonts.ready;
-  window.__film.setFixedRenderSize({ width: 1080, height: 1920 });
+  window.__film.setFixedRenderSize({ width: 720, height: 1280 }); // internal render; screenshot upscales to 1080x1920
 });
 await page.waitForTimeout(3000); // sets, textures, fonts settle
 
@@ -50,7 +50,7 @@ const settle = async () => {
 
 if (process.env.CAPTURE_CARDS === "1") {
   await settle();
-  fs.writeFileSync(path.join(outDir, "title.png"), await page.screenshot());
+  fs.writeFileSync(path.join(outDir, "title.png"), await page.screenshot({ timeout: 180000 }));
   console.log("card title.png");
 }
 
@@ -60,16 +60,16 @@ for (let f = startFrame; f < endFrame; f++) {
   await page.evaluate((tt) => window.__film.seek(tt), t);
   await settle();
   const name = `frame_${String(f).padStart(5, "0")}.jpg`;
-  fs.writeFileSync(path.join(outDir, name), await page.screenshot({ type: "jpeg", quality: 93 }));
+  fs.writeFileSync(path.join(outDir, name), await page.screenshot({ type: "jpeg", quality: 93, timeout: 180000 }));
   done++;
-  if (done % 48 === 0) console.log(`frames ${startFrame}..${f} done`);
+  if (done === 1 || done % 48 === 0) console.log(`frames ${startFrame}..${f} done`);
 }
 
 if (process.env.CAPTURE_CARDS === "1") {
   await page.evaluate(() => window.__film.showEndCard());
   await page.waitForTimeout(600);
   await settle();
-  fs.writeFileSync(path.join(outDir, "end.png"), await page.screenshot());
+  fs.writeFileSync(path.join(outDir, "end.png"), await page.screenshot({ timeout: 180000 }));
   console.log("card end.png");
 }
 
